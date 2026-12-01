@@ -1,56 +1,89 @@
 import { useEffect, useState } from 'react'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { apiRequest } from '../../services/api'
 import './WorkoutProgram.css'
 
-function WorkoutProgram({ userId, token, workoutProgramId }) {
+function WorkoutProgram() {
+  const { user, setUser, token, onSessionExpired } = useOutletContext()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const search = searchParams.get('search') || ''
   const [program, setProgram] = useState(null)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    if (!workoutProgramId) {
+    if (!user.workoutProgramId) {
       return
     }
 
+    const controller = new AbortController()
+
     async function getWorkoutProgram() {
-      const response = await fetch(`/api/users/${userId}/workout-program`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
+      setLoading(true)
 
-      if (!response.ok) {
-        setMessage('Kunne ikke hente workout programmet')
-        return
+      try {
+        const data = await apiRequest(`/api/users/${user.id}/workout-program`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        }, onSessionExpired)
+
+        setProgram(data)
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setMessage(error.message)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
-
-      const data = await response.json()
-      setProgram(data)
     }
 
     getWorkoutProgram()
-  }, [userId, token, workoutProgramId])
+    return () => controller.abort()
+  }, [user.id, token, user.workoutProgramId, onSessionExpired])
 
   async function generateWorkoutProgram() {
     setLoading(true)
     setMessage('')
 
-    const response = await fetch(`/api/users/${userId}/workout-program`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
+    try {
+      const data = await apiRequest(`/api/users/${user.id}/workout-program`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }, onSessionExpired)
 
-    if (!response.ok) {
-      setMessage('Kunne ikke generere workout programmet')
+      setProgram(data)
+      setUser(currentUser => ({ ...currentUser, workoutProgramId: data.id }))
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
       setLoading(false)
-      return
+    }
+  }
+
+  function handleSearch(event) {
+    const params = new URLSearchParams(searchParams)
+
+    if (event.target.value) {
+      params.set('search', event.target.value)
+    } else {
+      params.delete('search')
     }
 
-    const data = await response.json()
+    setSearchParams(params, { replace: true })
+  }
 
-    setProgram(data)
-    setLoading(false)
+  let buttonText = 'Generér workout program'
+  let exercises = []
+
+  if (program) {
+    buttonText = 'Generér nyt workout program'
+    exercises = program.exercises.filter(exercise => exercise.name.toLowerCase().includes(search.toLowerCase()))
+  }
+
+  if (loading) {
+    buttonText = 'Indlæser...'
   }
 
   return (
@@ -62,14 +95,10 @@ function WorkoutProgram({ userId, token, workoutProgramId }) {
         onClick={generateWorkoutProgram}
         disabled={loading}
       >
-        {loading
-          ? 'Genererer...'
-          : program
-            ? 'Generér nyt workout program'
-            : 'Generér workout program'}
+        {buttonText}
       </button>
 
-      {message && <p>{message}</p>}
+      {message && <p role="alert">{message}</p>}
 
       {program && (
         <div className="workout-program">
@@ -81,9 +110,16 @@ function WorkoutProgram({ userId, token, workoutProgramId }) {
 
           <h3>Exercises</h3>
 
-          {program.exercises.map((exercise) => (
+          <label className="field">
+            Søg i øvelser
+            <input type="search" value={search} onChange={handleSearch} />
+          </label>
+
+          {exercises.length === 0 && <p>Ingen øvelser matcher søgningen.</p>}
+
+          {exercises.map((exercise) => (
             <div className="exercise-card" key={exercise.id}>
-              <h4>{exercise.name}</h4>
+              <h4><Link to={{ pathname: String(exercise.id), search: searchParams.toString() }}>{exercise.name}</Link></h4>
               <p>Muskelgruppe: {exercise.muscleGroup}</p>
               <p>Sets: {exercise.sets}</p>
               <p>Reps: {exercise.reps}</p>

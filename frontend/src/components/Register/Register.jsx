@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { apiRequest } from '../../services/api'
 import './Register.css'
 
 function Register({ onRegister }) {
@@ -12,36 +14,38 @@ function Register({ onRegister }) {
   const [trainingDaysPerWeek, setTrainingDaysPerWeek] = useState('')
   const [goal, setGoal] = useState('')
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+  const location = useLocation()
 
   async function handleSubmit(event) {
     event.preventDefault()
 
-    const response = await fetch('/auth/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name,
-        email,
-        password,
-        age: Number(age),
-        height: Number(height),
-        weight: Number(weight),
-        experienceLevel,
-        trainingDaysPerWeek: Number(trainingDaysPerWeek),
-        goal,
-      }),
-    })
+    setLoading(true)
+    setMessage('')
 
-    if (!response.ok) {
-      setMessage('Oprettelse mislykkedes')
-      return
+    try {
+      const data = await apiRequest('/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          age: Number(age),
+          height: Number(height),
+          weight: Number(weight),
+          experienceLevel,
+          trainingDaysPerWeek: Number(trainingDaysPerWeek),
+          goal,
+        }),
+      })
+
+      onRegister(data.token)
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setLoading(false)
     }
-
-    const data = await response.json()
-
-    onRegister(data.token)
   }
 
   return (
@@ -171,13 +175,15 @@ function Register({ onRegister }) {
             </select>
           </label>
 
-          <button className="submit-button" type="submit">
+          <button className="submit-button" type="submit" disabled={loading}>
             Opret konto
           </button>
 
-          {message && <p>{message}</p>}
+          {loading && <p>Opretter konto...</p>}
+          {message && <p role="alert">{message}</p>}
         </fieldset>
       </form>
+      <p><Link to="/login" state={{ from: location.state?.from }}>Log ind</Link></p>
     </section>
   )
 }
