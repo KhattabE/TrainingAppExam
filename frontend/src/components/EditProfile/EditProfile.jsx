@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { useNavigate, useOutletContext } from 'react-router-dom'
+import { apiRequest } from '../../services/api'
 import './EditProfile.css'
 
-function EditProfile({ user, token, onUpdated, onCancel }) {
+function EditProfile() {
+  const { user, setUser, token, onSessionExpired } = useOutletContext()
+  const navigate = useNavigate()
   const [name, setName] = useState(user.name)
   const [age, setAge] = useState(user.age)
   const [height, setHeight] = useState(user.height)
@@ -12,34 +16,39 @@ function EditProfile({ user, token, onUpdated, onCancel }) {
   )
   const [goal, setGoal] = useState(user.goal)
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
 
-    const response = await fetch('/api/users/me', {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name,
-        age: Number(age),
-        height: Number(height),
-        weight: Number(weight),
-        experienceLevel,
-        trainingDaysPerWeek: Number(trainingDaysPerWeek),
-        goal,
-      }),
-    })
+    setLoading(true)
+    setMessage('')
 
-    if (!response.ok) {
-      setMessage('Kunne ikke opdatere profilen')
-      return
+    try {
+      const updatedUser = await apiRequest('/api/users/me', {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          age: Number(age),
+          height: Number(height),
+          weight: Number(weight),
+          experienceLevel,
+          trainingDaysPerWeek: Number(trainingDaysPerWeek),
+          goal,
+        }),
+      }, onSessionExpired)
+
+      setUser(updatedUser)
+      navigate('/profile', { replace: true })
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setLoading(false)
     }
-
-    const updatedUser = await response.json()
-    onUpdated(updatedUser)
   }
 
   return (
@@ -133,13 +142,13 @@ function EditProfile({ user, token, onUpdated, onCancel }) {
           </select>
         </label>
 
-        <button type="submit">Gem ændringer</button>
+        <button type="submit" disabled={loading}>Gem ændringer</button>
 
-        <button type="button" onClick={onCancel}>
+        <button type="button" onClick={() => navigate('/profile')}>
           Annuller
         </button>
 
-        {message && <p>{message}</p>}
+        {message && <p role="alert">{message}</p>}
       </form>
     </section>
   )
