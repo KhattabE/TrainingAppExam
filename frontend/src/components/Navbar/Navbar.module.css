@@ -1,13 +1,13 @@
-.header-content a:focus-visible {
-  outline: 2px solid #f3f3f3;
+.headerContent a:focus-visible {
+  outline: 2px solid var(--text-color);
   outline-offset: 4px;
 }
 
-.site-header {
-  border-bottom: 1px solid #333;
+.siteHeader {
+  border-bottom: 1px solid var(--panel-border);
 }
 
-.header-content {
+.headerContent {
   max-width: 1040px;
   min-height: 44px;
   margin: 0 auto;
@@ -24,42 +24,52 @@
   align-items: center;
   gap: 9px;
   font-weight: 650;
-  color: #f3f3f3;
+  color: var(--text-color);
   text-decoration: none;
 }
 
-.brand-mark {
+.brandMark {
   width: 28px;
   line-height: 28px;
   text-align: center;
-  border: 1px solid #555;
+  border: 1px solid var(--brand-border);
   border-radius: 4px;
 }
 
-.header-content nav {
+.headerContent nav {
   display: flex;
   gap: 16px;
   font-size: .875rem;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-.header-content nav a {
-  color: #f3f3f3;
+.headerContent nav a {
+  color: var(--text-color);
   text-decoration: none;
 }
 
-.header-content nav a:hover {
+.headerContent nav a:hover {
   text-decoration: underline;
 }
 
-.header-content nav a.active {
+.headerContent nav a[aria-current="page"] {
   text-decoration: underline;
 }
 
-.header-content nav button {
+.headerContent nav button {
   border: 0;
   padding: 0;
   background-color: transparent;
-  color: #f3f3f3;
+  color: var(--text-color);
   font: inherit;
   cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .headerContent {
+    padding: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

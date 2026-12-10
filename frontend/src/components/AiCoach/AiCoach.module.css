@@ -1,0 +1,58 @@
+.coachPanel {
+  margin-top: 24px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.coachPanel h2 {
+  margin-top: 0;
+}
+
+.coachField {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.coachField textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background-color: var(--control-background);
+  color: var(--text-color);
+  font: inherit;
+  resize: vertical;
+}
+
+.coachPanel button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 9px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background-color: var(--button-background);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.coachPanel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.coachAnswer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-border);
+}
+@media (max-width: 600px) {
+  .coachPanel {
+    padding: 16px;
+  }
+}

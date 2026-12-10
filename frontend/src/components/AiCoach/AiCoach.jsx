@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
-import './AiCoach.css'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './AiCoach.module.css'
 
 function AiCoach() {
   const { token, onSessionExpired } = useOutletContext()
@@ -42,11 +43,11 @@ function AiCoach() {
   }
 
   return (
-    <section className="coach-panel">
+    <section className={styles.coachPanel}>
       <h2>AI Coach</h2>
 
       <form onSubmit={handleSubmit}>
-        <label className="coach-field">
+        <label className={styles.coachField}>
           Spørg din coach
           <textarea
             value={prompt}
@@ -61,10 +62,10 @@ function AiCoach() {
         </button>
       </form>
 
-      {message && <p role="alert">{message}</p>}
+      <ErrorBanner message={message} />
 
       {answer && (
-        <div className="coach-answer">
+        <div className={styles.coachAnswer}>
           <h3>Svar</h3>
           <p>{answer}</p>
         </div>

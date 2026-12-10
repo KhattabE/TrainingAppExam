@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
-import './WorkoutProgram.css'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './WorkoutProgram.module.css'
 
 function WorkoutProgram() {
   const { user, setUser, token, onSessionExpired } = useOutletContext()
@@ -87,7 +88,7 @@ function WorkoutProgram() {
   }
 
   return (
-    <section className="workout-panel">
+    <section className={styles.workoutPanel}>
       <h2>Workout program</h2>
 
       <button
@@ -98,10 +99,10 @@ function WorkoutProgram() {
         {buttonText}
       </button>
 
-      {message && <p role="alert">{message}</p>}
+      <ErrorBanner message={message} />
 
       {program && (
-        <div className="workout-program">
+        <div className={styles.workoutProgram}>
           <h3>{program.name}</h3>
 
           <p>{program.description}</p>
@@ -110,21 +111,23 @@ function WorkoutProgram() {
 
           <h3>Exercises</h3>
 
-          <label className="field">
+          <label className={styles.field}>
             Søg i øvelser
             <input type="search" value={search} onChange={handleSearch} />
           </label>
 
           {exercises.length === 0 && <p>Ingen øvelser matcher søgningen.</p>}
 
-          {exercises.map((exercise) => (
-            <div className="exercise-card" key={exercise.id}>
-              <h4><Link to={{ pathname: String(exercise.id), search: searchParams.toString() }}>{exercise.name}</Link></h4>
-              <p>Muskelgruppe: {exercise.muscleGroup}</p>
-              <p>Sets: {exercise.sets}</p>
-              <p>Reps: {exercise.reps}</p>
-            </div>
-          ))}
+          <div className={styles.exercises}>
+            {exercises.map((exercise) => (
+              <div className={styles.exerciseCard} key={exercise.id}>
+                <h4><Link to={{ pathname: String(exercise.id), search: searchParams.toString() }}>{exercise.name}</Link></h4>
+                <p>Muskelgruppe: {exercise.muscleGroup}</p>
+                <p>Sets: {exercise.sets}</p>
+                <p>Reps: {exercise.reps}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </section>

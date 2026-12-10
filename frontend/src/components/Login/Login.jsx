@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
-import './Login.css'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './Login.module.css'
 
 function Login({ onLogin, sessionMessage }) {
   const [email, setEmail] = useState('')
@@ -39,7 +40,7 @@ function Login({ onLogin, sessionMessage }) {
 
   return (
     <section
-      className="account-panel login-panel"
+      className={styles.accountPanel}
       id="log-ind"
       aria-labelledby="logintitel"
     >
@@ -47,7 +48,7 @@ function Login({ onLogin, sessionMessage }) {
 
       <form onSubmit={handleSubmit}>
         <fieldset>
-          <label className="field">
+          <label className={styles.field}>
             E-mail
             <input
               type="email"
@@ -58,7 +59,7 @@ function Login({ onLogin, sessionMessage }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Adgangskode
             <input
               type="password"
@@ -69,12 +70,12 @@ function Login({ onLogin, sessionMessage }) {
             />
           </label>
 
-          <button className="submit-button" type="submit" disabled={loading}>
+          <button className={styles.submitButton} type="submit" disabled={loading}>
             Log ind
           </button>
 
           {loading && <p>Logger ind...</p>}
-          {visibleMessage && <p role="alert">{visibleMessage}</p>}
+          <ErrorBanner message={visibleMessage} />
         </fieldset>
       </form>
       <p><Link to="/register" state={{ from: location.state?.from }}>Opret konto</Link></p>
