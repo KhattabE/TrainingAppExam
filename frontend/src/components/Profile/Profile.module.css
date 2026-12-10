@@ -1,0 +1,13 @@
+.profilePanel {
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.profilePanel h1 {
+  margin-top: 0;
+}
+
+.details {
+  margin-bottom: 20px;
+}
