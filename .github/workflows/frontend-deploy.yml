@@ -31,15 +31,24 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.DROPLET_SSH_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H "${{ secrets.DROPLET_HOST }}" >> ~/.ssh/known_hosts
+      - name: Upload frontend build
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USERNAME }}
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          source: "frontend/dist/*"
+          target: "/opt/trainingapp-deployment/frontend-next"
+          strip_components: 2
+          rm: true
 
-      - name: Deploy frontend with rsync
-        run: |
-          rsync -avz --delete \
-            frontend/dist/ \
-            "${{ secrets.DROPLET_USERNAME }}@${{ secrets.DROPLET_HOST }}:/opt/trainingapp-deployment/frontend/"
+      - name: Activate frontend build
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.DROPLET_HOST }}
+          username: ${{ secrets.DROPLET_USERNAME }}
+          key: ${{ secrets.DROPLET_SSH_KEY }}
+          script: |
+            rm -rf /opt/trainingapp-deployment/frontend/*
+            cp -a /opt/trainingapp-deployment/frontend-next/. /opt/trainingapp-deployment/frontend/
+            rm -rf /opt/trainingapp-deployment/frontend-next
