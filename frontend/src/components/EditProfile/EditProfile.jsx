@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
-import './EditProfile.css'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './EditProfile.module.css'
 
 function EditProfile() {
   const { user, setUser, token, onSessionExpired } = useOutletContext()
@@ -52,11 +53,11 @@ function EditProfile() {
   }
 
   return (
-    <section className="edit-profile">
+    <section className={styles.editProfile}>
       <h2>Rediger profil</h2>
 
       <form onSubmit={handleSubmit}>
-        <label className="edit-field">
+        <label className={styles.editField}>
           Navn
           <input
             type="text"
@@ -66,7 +67,7 @@ function EditProfile() {
           />
         </label>
 
-        <label className="edit-field">
+        <label className={styles.editField}>
           Alder
           <input
             type="number"
@@ -77,7 +78,7 @@ function EditProfile() {
           />
         </label>
 
-        <label className="edit-field">
+        <label className={styles.editField}>
           Højde
           <input
             type="number"
@@ -89,7 +90,7 @@ function EditProfile() {
           />
         </label>
 
-        <label className="edit-field">
+        <label className={styles.editField}>
           Vægt
           <input
             type="number"
@@ -101,7 +102,7 @@ function EditProfile() {
           />
         </label>
 
-        <label className="edit-field">
+        <label className={styles.editField}>
           Erfaringsniveau
           <select
             value={experienceLevel}
@@ -114,7 +115,7 @@ function EditProfile() {
           </select>
         </label>
 
-        <label className="edit-field">
+        <label className={styles.editField}>
           Træningsdage om ugen
           <input
             type="number"
@@ -128,7 +129,7 @@ function EditProfile() {
           />
         </label>
 
-        <label className="edit-field">
+        <label className={styles.editField}>
           Træningsmål
           <select
             value={goal}
@@ -148,7 +149,7 @@ function EditProfile() {
           Annuller
         </button>
 
-        {message && <p role="alert">{message}</p>}
+        <ErrorBanner message={message} />
       </form>
     </section>
   )

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
-import './ProfileLayout.css'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './ProfileLayout.module.css'
 
 function ProfileLayout({ token, onSessionExpired }) {
   const [user, setUser] = useState(null)
@@ -30,7 +31,7 @@ function ProfileLayout({ token, onSessionExpired }) {
   }, [token, onSessionExpired])
 
   if (message) {
-    return <p role="alert">{message}</p>
+    return <ErrorBanner message={message} />
   }
 
   if (!user) {
@@ -39,7 +40,7 @@ function ProfileLayout({ token, onSessionExpired }) {
 
   return (
     <>
-      <nav className="profile-navigation" aria-label="Profilmenu">
+      <nav className={styles.profileNavigation} aria-label="Profilmenu">
         <NavLink to="/profile" end>Profil</NavLink>
         <NavLink to="/profile/edit">Rediger</NavLink>
         <NavLink to="/profile/workout">Træningsprogram</NavLink>

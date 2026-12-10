@@ -1,0 +1,68 @@
+.accountPanel {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.accountPanel h1 {
+  margin: 0 0 20px;
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+
+.accountPanel fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+  font-size: .875rem;
+}
+
+.field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background-color: var(--control-background);
+  color: var(--muted-text);
+  font: inherit;
+}
+
+.submitButton {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background-color: var(--button-background);
+  color: var(--muted-text);
+  font: inherit;
+}
+
+.field select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background-color: var(--control-background);
+  color: var(--muted-text);
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .accountPanel {
+    padding: 16px;
+  }
+}

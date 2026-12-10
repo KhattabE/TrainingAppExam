@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import './App.css'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import styles from './App.module.css'
 import Navbar from './components/Navbar/Navbar'
 import Login from './components/Login/Login'
 import Register from './components/Register/Register'
@@ -11,6 +11,8 @@ import AiCoach from './components/AiCoach/AiCoach'
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
 import ProfileLayout from './components/ProfileLayout/ProfileLayout'
 import Exercise from './components/Exercise/Exercise'
+import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary'
+import NotFound from './components/NotFound/NotFound'
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'))
@@ -65,22 +67,24 @@ function App() {
     <>
       <Navbar appName="TrainingApp" token={token} onLogout={handleLogout} />
 
-      <main className="account">
-        <Routes>
-          <Route path="/" element={<Navigate to={home} replace />} />
-          <Route path="/login" element={<Login onLogin={handleLogin} sessionMessage={sessionMessage} />} />
-          <Route path="/register" element={<Register onRegister={handleLogin} />} />
-          <Route element={<ProtectedRoute token={token} />}>
-            <Route path="/profile" element={<ProfileLayout key={token} token={token} onSessionExpired={handleSessionExpired} />}>
-              <Route index element={<Profile />} />
-              <Route path="edit" element={<EditProfile />} />
-              <Route path="workout" element={<WorkoutProgram />} />
-              <Route path="workout/:exerciseId" element={<Exercise />} />
-              <Route path="coach" element={<AiCoach />} />
+      <main className={styles.account}>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Routes>
+            <Route path="/" element={<Navigate to={home} replace />} />
+            <Route path="/login" element={<Login onLogin={handleLogin} sessionMessage={sessionMessage} />} />
+            <Route path="/register" element={<Register onRegister={handleLogin} />} />
+            <Route element={<ProtectedRoute token={token} />}>
+              <Route path="/profile" element={<ProfileLayout key={token} token={token} onSessionExpired={handleSessionExpired} />}>
+                <Route index element={<Profile />} />
+                <Route path="edit" element={<EditProfile />} />
+                <Route path="workout" element={<WorkoutProgram />} />
+                <Route path="workout/:exerciseId" element={<Exercise />} />
+                <Route path="coach" element={<AiCoach />} />
+              </Route>
             </Route>
-          </Route>
-          <Route path="*" element={<section><h1>Siden findes ikke</h1><Link to={home}>Til forsiden</Link></section>} />
-        </Routes>
+            <Route path="*" element={<NotFound home={home} />} />
+          </Routes>
+        </ErrorBoundary>
       </main>
     </>
   )

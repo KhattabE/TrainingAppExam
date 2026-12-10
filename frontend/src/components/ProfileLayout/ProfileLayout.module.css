@@ -1,0 +1,16 @@
+.profileNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.profileNavigation a {
+  color: var(--muted-text);
+  text-decoration: none;
+}
+
+.profileNavigation a[aria-current="page"] {
+  color: var(--text-color);
+  text-decoration: underline;
+}

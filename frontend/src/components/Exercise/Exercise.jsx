@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './Exercise.module.css'
 
 function Exercise() {
   const { exerciseId } = useParams()
@@ -33,9 +35,9 @@ function Exercise() {
   }, [exerciseId])
 
   return (
-    <section className="profile-panel">
+    <section className={styles.profilePanel}>
       <Link to={{ pathname: '/profile/workout', search: searchParams.toString() }}>Til træningsprogrammet</Link>
-      {message && <p role="alert">{message}</p>}
+      <ErrorBanner message={message} />
       {!exercise && !message && <p>Henter øvelse...</p>}
       {exercise && (
         <>

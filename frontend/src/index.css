@@ -1,6 +1,34 @@
 body {
+  --page-background: #0a0a0a;
+  --text-color: #f3f3f3;
+  --muted-text: #b0b0b0;
+  --panel-border: #333;
+  --control-border: #444;
+  --control-background: #121212;
+  --button-background: #242424;
+  --brand-border: #555;
+  --error-background: #221515;
+  --error-border: #9e4444;
+  --error-text: #ffd2d2;
   margin: 0;
   font-family: system-ui, sans-serif;
-  background-color: #0a0a0a;
-  color: #f3f3f3;
+  line-height: 1.5;
+  background-color: var(--page-background);
+  color: var(--text-color);
+  color-scheme: dark;
+}
+
+body.light {
+  --page-background: #f8f8f8;
+  --text-color: #181818;
+  --muted-text: #555;
+  --panel-border: #ccc;
+  --control-border: #aaa;
+  --control-background: #fff;
+  --button-background: #e7e7e7;
+  --brand-border: #888;
+  --error-background: #fff0f0;
+  --error-border: #b03535;
+  --error-text: #8a1f1f;
+  color-scheme: light;
 }

@@ -17,7 +17,7 @@ test('protected 401 expires the session even without a JSON body', async (t) => 
   let expired = false
   t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 401 }))
 
-  await assert.rejects(apiRequest('/api/users/me', {}, () => { expired = true }), /Log ind igen/)
+  await assert.rejects(apiRequest('/api/users/me', {}, () => { expired = true }), { message: 'Login expired or invalid. Log in again.' })
   assert.equal(expired, true)
 })
 
@@ -44,14 +44,14 @@ test('duplicate registration reports the server error', async (t) => {
 test('handles non-JSON responses', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => new Response('Bad gateway', { status: 502 }))
 
-  await assert.rejects(apiRequest('/api/test'), /ugyldigt svar/)
+  await assert.rejects(apiRequest('/api/test'), { message: 'The server returned an invalid response. Try again.' })
 })
 
 test('network failures do not expire the session', async (t) => {
   let expired = false
   t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch') })
 
-  await assert.rejects(apiRequest('/api/test', {}, () => { expired = true }), /kontakte serveren/)
+  await assert.rejects(apiRequest('/api/test', {}, () => { expired = true }), { message: 'Could not contact the server. Try again.' })
   assert.equal(expired, false)
 })
 

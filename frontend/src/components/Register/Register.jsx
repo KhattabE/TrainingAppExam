@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { apiRequest } from '../../services/api'
-import './Register.css'
+import ErrorBanner from '../ErrorBanner/ErrorBanner'
+import styles from './Register.module.css'
 
 function Register({ onRegister }) {
   const [name, setName] = useState('')
@@ -50,7 +51,7 @@ function Register({ onRegister }) {
 
   return (
     <section
-      className="account-panel register-panel"
+      className={styles.accountPanel}
       id="opret-konto"
       aria-labelledby="registreringstitel"
     >
@@ -58,7 +59,7 @@ function Register({ onRegister }) {
 
       <form onSubmit={handleSubmit}>
         <fieldset>
-          <label className="field">
+          <label className={styles.field}>
             Navn
             <input
               type="text"
@@ -69,7 +70,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             E-mail
             <input
               type="email"
@@ -80,7 +81,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Adgangskode
             <input
               type="password"
@@ -91,7 +92,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Alder (år)
             <input
               type="number"
@@ -103,7 +104,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Højde (cm)
             <input
               type="number"
@@ -116,7 +117,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Vægt (kg)
             <input
               type="number"
@@ -129,7 +130,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Erfaringsniveau
             <select
               name="experienceLevel"
@@ -144,7 +145,7 @@ function Register({ onRegister }) {
             </select>
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Træningsdage om ugen
             <input
               type="number"
@@ -159,7 +160,7 @@ function Register({ onRegister }) {
             />
           </label>
 
-          <label className="field">
+          <label className={styles.field}>
             Træningsmål
             <select
               name="goal"
@@ -175,12 +176,12 @@ function Register({ onRegister }) {
             </select>
           </label>
 
-          <button className="submit-button" type="submit" disabled={loading}>
+          <button className={styles.submitButton} type="submit" disabled={loading}>
             Opret konto
           </button>
 
           {loading && <p>Opretter konto...</p>}
-          {message && <p role="alert">{message}</p>}
+          <ErrorBanner message={message} />
         </fieldset>
       </form>
       <p><Link to="/login" state={{ from: location.state?.from }}>Log ind</Link></p>
