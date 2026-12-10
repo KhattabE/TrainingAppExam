@@ -31,24 +31,27 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      - name: Upload frontend build
-        uses: appleboy/scp-action@v1.0.0
-        with:
-          host: ${{ secrets.DROPLET_HOST }}
-          username: ${{ secrets.DROPLET_USERNAME }}
-          key: ${{ secrets.DROPLET_SSH_KEY }}
-          source: "frontend/dist/*"
-          target: "/opt/trainingapp-deployment/frontend-next"
-          strip_components: 2
-          rm: true
-
-      - name: Activate frontend build
+      - name: Deploy frontend to DigitalOcean
         uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.DROPLET_HOST }}
           username: ${{ secrets.DROPLET_USERNAME }}
           key: ${{ secrets.DROPLET_SSH_KEY }}
           script: |
+            rm -rf /opt/trainingapp-frontend-build
+
+            if command -v git >/dev/null 2>&1; then
+              git clone --depth 1 --branch master https://github.com/KhattabE/TrainingAppExam.git /opt/trainingapp-frontend-build
+            else
+              docker run --rm -v /opt:/work alpine/git clone --depth 1 --branch master https://github.com/KhattabE/TrainingAppExam.git /work/trainingapp-frontend-build
+            fi
+
+            docker run --rm \
+              -v /opt/trainingapp-frontend-build/frontend:/app \
+              -w /app \
+              node:24-alpine \
+              sh -c "npm ci && npm run build"
+
             rm -rf /opt/trainingapp-deployment/frontend/*
-            cp -a /opt/trainingapp-deployment/frontend-next/. /opt/trainingapp-deployment/frontend/
-            rm -rf /opt/trainingapp-deployment/frontend-next
+            cp -a /opt/trainingapp-frontend-build/frontend/dist/. /opt/trainingapp-deployment/frontend/
+            rm -rf /opt/trainingapp-frontend-build
