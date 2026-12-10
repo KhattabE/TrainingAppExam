@@ -1,0 +1,9 @@
+.account {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.account a {
+  color: #f3f3f3;
+}

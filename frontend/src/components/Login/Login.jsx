@@ -1,33 +1,40 @@
 import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { apiRequest } from '../../services/api'
 import './Login.css'
 
-function Login({ onLogin }) {
+function Login({ onLogin, sessionMessage }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+  const location = useLocation()
+
+  let visibleMessage = message
+
+  if (!visibleMessage) {
+    visibleMessage = sessionMessage
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
 
-    const response = await fetch('/auth/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    })
+    setLoading(true)
+    setMessage('')
 
-    if (!response.ok) {
-      setMessage('Login mislykkedes')
-      return
+    try {
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+
+      onLogin(data.token)
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setLoading(false)
     }
-
-    const data = await response.json()
-
-    onLogin(data.token)
   }
 
   return (
@@ -62,13 +69,15 @@ function Login({ onLogin }) {
             />
           </label>
 
-          <button className="submit-button" type="submit">
+          <button className="submit-button" type="submit" disabled={loading}>
             Log ind
           </button>
 
-          {message && <p>{message}</p>}
+          {loading && <p>Logger ind...</p>}
+          {visibleMessage && <p role="alert">{visibleMessage}</p>}
         </fieldset>
       </form>
+      <p><Link to="/register" state={{ from: location.state?.from }}>Opret konto</Link></p>
     </section>
   )
 }

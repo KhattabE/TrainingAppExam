@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import { apiRequest } from '../../services/api'
 import './AiCoach.css'
 
-function AiCoach({ token }) {
+function AiCoach() {
+  const { token, onSessionExpired } = useOutletContext()
   const [prompt, setPrompt] = useState('')
   const [answer, setAnswer] = useState('')
   const [loading, setLoading] = useState(false)
@@ -14,27 +17,28 @@ function AiCoach({ token }) {
     setMessage('')
     setAnswer('')
 
-    const response = await fetch('/api/coach', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt,
-      }),
-    })
+    try {
+      const data = await apiRequest('/api/coach', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ prompt }),
+      }, onSessionExpired)
 
-    if (!response.ok) {
-      setMessage('Kunne ikke få svar fra AI Coach')
+      setAnswer(data.answer)
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
       setLoading(false)
-      return
     }
+  }
 
-    const data = await response.json()
+  let buttonText = 'Spørg AI Coach'
 
-    setAnswer(data.answer)
-    setLoading(false)
+  if (loading) {
+    buttonText = 'Henter svar...'
   }
 
   return (
@@ -53,11 +57,11 @@ function AiCoach({ token }) {
         </label>
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Henter svar...' : 'Spørg AI Coach'}
+          {buttonText}
         </button>
       </form>
 
-      {message && <p>{message}</p>}
+      {message && <p role="alert">{message}</p>}
 
       {answer && (
         <div className="coach-answer">
