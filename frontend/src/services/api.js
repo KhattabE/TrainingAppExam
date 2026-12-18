@@ -8,7 +8,7 @@ export async function apiRequest(path, options = {}, onUnauthorized) {
       throw error
     }
 
-    throw new Error('Could not contact the server. Try again.')
+    throw new Error('Could not contact the server. Try again.', { cause: error })
   }
 
   if (response.status === 401 && onUnauthorized) {
@@ -25,7 +25,7 @@ export async function apiRequest(path, options = {}, onUnauthorized) {
       throw error
     }
 
-    throw new Error('The server returned an invalid response. Try again.')
+    throw new Error('The server returned an invalid response. Try again.', { cause: error })
   }
 
   if (!response.ok) {
